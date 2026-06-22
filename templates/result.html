@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prediction Result — Dropout Risk</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<header class="navbar">
+    <a href="/" class="logo">🎓 Dropout Risk Analyzer</a>
+    <nav>
+        <a href="/">🏠 Home</a>
+        <a href="/analytics">📊 Analytics</a>
+    </nav>
+</header>
+
+<main class="container">
+
+    <div class="page-header">
+        <h1>📋 Prediction Result</h1>
+        <p>AI assessment based on the student data provided</p>
+    </div>
+
+    <!-- ===== Result Banner ===== -->
+    <div class="result-banner {{ 'at-risk' if result.is_at_risk else 'safe' }}">
+        <span class="result-icon">{{ result.risk_icon }}</span>
+        <div class="result-title {{ 'at-risk' if result.is_at_risk else 'safe' }}">
+            {{ result.prediction }}
+        </div>
+        <div class="result-subtitle">
+            Dropout probability:&nbsp;
+            <strong style="color:{{ result.risk_color }}; font-size:1.3rem;">
+                {{ result.probability }}%
+            </strong>
+            &nbsp;·&nbsp; Risk Level:&nbsp;
+            <span class="risk-chip"
+                  style="background:{{ result.risk_color }}18;
+                         color:{{ result.risk_color }};
+                         border:1px solid {{ result.risk_color }}40;">
+                {{ result.risk_level }}
+            </span>
+        </div>
+        <div style="font-size:0.78rem; color:#94a3b8; margin-top:10px;">
+            Predicted by: <strong style="color:#2563eb;">{{ result.model_name }}</strong>
+        </div>
+    </div>
+
+    <!-- ===== Risk Meter ===== -->
+    <div class="card">
+        <div class="card-title">📊 Risk Meter</div>
+        <div class="risk-bar-wrap">
+            <div class="risk-bar-labels">
+                <span>Low Risk (0%)</span>
+                <span>Medium (50%)</span>
+                <span>High Risk (100%)</span>
+            </div>
+            <div class="risk-bar-bg">
+                <div class="risk-bar-fill" id="riskFill"
+                     data-target="{{ result.probability }}"
+                     style="width:0%;
+                            background:linear-gradient(90deg,#22c55e 0%,#f59e0b 50%,{{ result.risk_color }} 100%);">
+                    {{ result.probability }}%
+                </div>
+            </div>
+        </div>
+        <div style="display:flex;gap:16px;margin-top:13px;font-size:0.76rem;color:#94a3b8;flex-wrap:wrap;">
+            <span><span style="color:#22c55e;">●</span> Low  &lt; 35%</span>
+            <span><span style="color:#f59e0b;">●</span> Medium  35% – 65%</span>
+            <span><span style="color:#dc2626;">●</span> High  &gt; 65%</span>
+        </div>
+    </div>
+
+    <!-- ===== Student Snapshot ===== -->
+    <div class="card">
+        <div class="card-title">📌 Student Academic Snapshot</div>
+        <div class="stats-grid">
+            <div class="stat-item">
+                <span class="stat-value">{{ result.admission_grade }}%</span>
+                <span class="stat-label">Admission Grade</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-value">{{ result.sem1_grade }}</span>
+                <span class="stat-label">1st Sem GPA (/ 4.0)</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-value">{{ result.sem1_approved }}/10</span>
+                <span class="stat-label">1st Sem Courses Passed</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-value">{{ result.sem2_grade }}</span>
+                <span class="stat-label">2nd Sem GPA (/ 4.0)</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-value">{{ result.sem2_approved }}/10</span>
+                <span class="stat-label">2nd Sem Courses Passed</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-value">{{ result.age }}</span>
+                <span class="stat-label">Age at Enrollment</span>
+            </div>
+        </div>
+
+        <table class="info-table" style="margin-top:16px;">
+            <tr>
+                <td class="lbl">Gender</td>
+                <td class="val">{{ result.gender }}</td>
+            </tr>
+            <tr>
+                <td class="lbl">Scholarship Holder</td>
+                <td class="val {{ 'bool-yes' if result.scholarship else 'bool-no' }}">
+                    {{ '✔  Yes' if result.scholarship else '✘  No' }}
+                </td>
+            </tr>
+            <tr>
+                <td class="lbl">Tuition Fees Up-to-Date</td>
+                <td class="val {{ 'bool-yes' if result.tuition_up_to_date else 'bool-no' }}">
+                    {{ '✔  Yes' if result.tuition_up_to_date else '✘  No' }}
+                </td>
+            </tr>
+            <tr>
+                <td class="lbl">Has Outstanding Debt</td>
+                <td class="val {{ 'bool-no' if result.debtor else 'bool-yes' }}">
+                    {{ '✔  Yes' if result.debtor else '✘  No' }}
+                </td>
+            </tr>
+        </table>
+    </div>
+
+    <!-- ===== Recommendations ===== -->
+    <div class="card">
+        <div class="card-title">💡 Recommendations</div>
+
+        {% if result.is_at_risk %}
+        <ul class="rec-list">
+            {% if result.sem2_approved == 0 %}
+            <li><span class="rec-icon">🚨</span>
+                Student passed <strong>zero courses</strong> in the 2nd semester — immediate academic intervention required.
+            </li>
+            {% elif result.sem2_approved <= 2 %}
+            <li><span class="rec-icon">⚠️</span>
+                Very few courses passed in the 2nd semester — schedule a meeting with the academic advisor.
+            </li>
+            {% endif %}
+            {% if result.sem2_grade < 2.0 %}
+            <li><span class="rec-icon">📉</span>
+                2nd-semester GPA is below 2.0 — consider tutoring support or a remedial study plan.
+            </li>
+            {% endif %}
+            {% if result.sem1_grade < 2.0 %}
+            <li><span class="rec-icon">📚</span>
+                1st-semester GPA was also below 2.0 — review foundational understanding of core subjects.
+            </li>
+            {% endif %}
+            {% if result.admission_grade < 50 %}
+            <li><span class="rec-icon">📊</span>
+                Low admission score — student may need additional academic support from day one.
+            </li>
+            {% endif %}
+            {% if result.debtor %}
+            <li><span class="rec-icon">🏦</span>
+                Outstanding debt detected — financial stress is a key dropout driver; explore emergency aid options.
+            </li>
+            {% endif %}
+            {% if not result.tuition_up_to_date %}
+            <li><span class="rec-icon">💳</span>
+                Tuition fees are <strong>not</strong> up-to-date — contact the finance office about payment plans.
+            </li>
+            {% endif %}
+            {% if not result.scholarship %}
+            <li><span class="rec-icon">🏅</span>
+                No scholarship — guide the student to apply for available merit or need-based funding.
+            </li>
+            {% endif %}
+            <li><span class="rec-icon">🤝</span>
+                Arrange a one-on-one counselling session to identify personal or motivational barriers.
+            </li>
+            <li><span class="rec-icon">📅</span>
+                Set up a monthly check-in schedule to monitor progress and flag regression early.
+            </li>
+        </ul>
+
+        {% else %}
+        <ul class="rec-list">
+            <li><span class="rec-icon">✅</span>
+                Student is performing well — maintain positive reinforcement and regular feedback.
+            </li>
+            <li><span class="rec-icon">📈</span>
+                Encourage participation in research projects, internships, or competitions.
+            </li>
+            {% if not result.scholarship %}
+            <li><span class="rec-icon">🏅</span>
+                Consider nominating this student for merit-based scholarships to boost motivation.
+            </li>
+            {% endif %}
+            <li><span class="rec-icon">🔁</span>
+                Re-run this analysis each semester to catch any emerging risk patterns early.
+            </li>
+        </ul>
+        {% endif %}
+    </div>
+
+    <!-- ===== Buttons ===== -->
+    <div style="display:flex;gap:12px;margin-top:4px;">
+        <a href="/" class="btn btn-primary"
+           style="flex:1;text-decoration:none;text-align:center;">
+            🔄 Analyze Another Student
+        </a>
+        <a href="/analytics" class="btn btn-secondary"
+           style="flex:1;text-decoration:none;text-align:center;">
+            📊 View Analytics
+        </a>
+    </div>
+
+</main>
+
+<footer>
+    <p>Data Mining Project — Student Dropout Risk Analysis Using Machine Learning &nbsp;|&nbsp; 2026</p>
+</footer>
+
+<script>
+window.addEventListener('load', function () {
+    const bar    = document.getElementById('riskFill');
+    const target = parseFloat(bar.dataset.target);
+    setTimeout(() => { bar.style.width = target + '%'; }, 100);
+});
+</script>
+</body>
+</html>

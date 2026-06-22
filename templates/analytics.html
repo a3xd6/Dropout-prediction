@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analytics — Dropout Risk</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<header class="navbar">
+    <a href="/" class="logo">🎓 Dropout Risk Analyzer</a>
+    <nav>
+        <a href="/">🏠 Home</a>
+        <a href="/analytics" class="active">📊 Analytics</a>
+    </nav>
+</header>
+
+<main class="container-wide">
+
+    <div class="page-header">
+        <h1>📊 Model Analytics &amp; Charts</h1>
+        <p>Training results on the real UCI dataset — 4,424 students, 36 features</p>
+        <span class="dataset-badge">
+            🤖 Best model in production: <strong>&nbsp;{{ model_name }}</strong>
+        </span>
+    </div>
+
+    <!-- ===== Charts not yet generated ===== -->
+    {% set any_chart = charts.grade_distribution or charts.absence_rate or
+                       charts.at_risk_comparison or charts.model_comparison or
+                       charts.confusion_matrices or charts.feature_importance %}
+
+    {% if not any_chart %}
+    <div class="card">
+        <div class="alert alert-warning">
+            <span style="font-size:1.4rem;">⚠️</span>
+            <div>
+                <strong>Charts not generated yet.</strong><br>
+                Run the Jupyter notebook first to train the models and produce all charts:<br><br>
+                <code>jupyter notebook notebook.ipynb</code>&nbsp; → Run All Cells<br><br>
+                Once complete, refresh this page and all charts will appear here automatically.
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- ===== Model performance metrics (always visible after model.pkl exists) ===== -->
+    {% if metrics %}
+    <div class="card">
+        <div class="card-title">🏆 Best Model Performance — {{ model_name }}</div>
+        <div class="stats-grid" style="grid-template-columns: repeat(5,1fr);">
+            <div class="stat-item">
+                <span class="stat-value">{{ "%.3f"|format(metrics.accuracy) }}</span>
+                <span class="stat-label">Accuracy</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-value">{{ "%.3f"|format(metrics.precision) }}</span>
+                <span class="stat-label">Precision</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-value">{{ "%.3f"|format(metrics.recall) }}</span>
+                <span class="stat-label">Recall</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-value">{{ "%.3f"|format(metrics.f1) }}</span>
+                <span class="stat-label">F1-Score</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-value">{{ "%.3f"|format(metrics.specificity) }}</span>
+                <span class="stat-label">Specificity</span>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- ===== Charts grid ===== -->
+    <div class="chart-grid">
+
+        {% if charts.grade_distribution %}
+        <div class="chart-card">
+            <h3>📈 Grade Distribution by Dropout Status</h3>
+            <img src="{{ url_for('static', filename='charts/grade_distribution.png') }}"
+                 alt="Grade Distribution">
+        </div>
+        {% endif %}
+
+        {% if charts.absence_rate %}
+        <div class="chart-card">
+            <h3>📉 Course Approval Rate by Dropout Status</h3>
+            <img src="{{ url_for('static', filename='charts/absence_rate.png') }}"
+                 alt="Course Approval Rate">
+        </div>
+        {% endif %}
+
+        {% if charts.at_risk_comparison %}
+        <div class="chart-card full">
+            <h3>🔍 Feature Comparison — Dropout vs Graduate/Enrolled Students</h3>
+            <img src="{{ url_for('static', filename='charts/at_risk_comparison.png') }}"
+                 alt="At-Risk Comparison">
+        </div>
+        {% endif %}
+
+        {% if charts.model_comparison %}
+        <div class="chart-card full">
+            <h3>🤖 All 4 Models — Accuracy · Precision · Recall · F1 · Specificity</h3>
+            <img src="{{ url_for('static', filename='charts/model_comparison.png') }}"
+                 alt="Model Comparison">
+        </div>
+        {% endif %}
+
+        {% if charts.confusion_matrices %}
+        <div class="chart-card full">
+            <h3>🧩 Confusion Matrices for All 4 Models</h3>
+            <img src="{{ url_for('static', filename='charts/confusion_matrices.png') }}"
+                 alt="Confusion Matrices">
+        </div>
+        {% endif %}
+
+        {% if charts.feature_importance %}
+        <div class="chart-card full">
+            <h3>⭐ Top Feature Importances (Best Model)</h3>
+            <img src="{{ url_for('static', filename='charts/feature_importance.png') }}"
+                 alt="Feature Importance">
+        </div>
+        {% endif %}
+
+    </div>
+
+    <!-- ===== Model comparison table ===== -->
+    <div class="card">
+        <div class="card-title">📋 Models Overview &amp; Trade-offs</div>
+        <table class="metrics-table">
+            <thead>
+                <tr>
+                    <th>Model</th>
+                    <th>Type</th>
+                    <th>Strengths</th>
+                    <th>Weaknesses</th>
+                    <th>Best For</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Logistic Regression</strong></td>
+                    <td><span class="badge badge-info">Linear</span></td>
+                    <td>Fast, interpretable, low variance</td>
+                    <td>Cannot capture non-linear patterns</td>
+                    <td>Baseline &amp; explainability</td>
+                </tr>
+                <tr>
+                    <td><strong>Decision Tree</strong></td>
+                    <td><span class="badge badge-warning">Tree</span></td>
+                    <td>Highly interpretable, handles outliers</td>
+                    <td>Prone to overfitting</td>
+                    <td>Rule extraction</td>
+                </tr>
+                <tr>
+                    <td><strong>Random Forest</strong></td>
+                    <td><span class="badge badge-success">Ensemble</span></td>
+                    <td>Robust, resistant to overfitting</td>
+                    <td>Slower training, less interpretable</td>
+                    <td>General-purpose accuracy</td>
+                </tr>
+                <tr>
+                    <td><strong>XGBoost</strong></td>
+                    <td><span class="badge badge-purple">Boosting</span></td>
+                    <td>State-of-the-art accuracy, handles imbalance</td>
+                    <td>Many hyperparameters to tune</td>
+                    <td>Competitions &amp; production</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- ===== UCI Dataset info ===== -->
+    <div class="card">
+        <div class="card-title">📂 Dataset Information — UCI #697</div>
+        <table class="metrics-table">
+            <tr><td class="lbl" style="color:#7a90ab; width:35%;">Name</td>
+                <td>Predict Students' Dropout and Academic Success</td></tr>
+            <tr><td style="color:#7a90ab;">Source</td>
+                <td>UCI Machine Learning Repository (ID: 697)</td></tr>
+            <tr><td style="color:#7a90ab;">Instances</td>
+                <td>4,424 students</td></tr>
+            <tr><td style="color:#7a90ab;">Raw Features</td>
+                <td>36 features (academic, demographic, socioeconomic)</td></tr>
+            <tr><td style="color:#7a90ab;">Features Used</td>
+                <td>10 most important features selected for this system</td></tr>
+            <tr><td style="color:#7a90ab;">Target</td>
+                <td>Binary — Dropout (1) vs Enrolled/Graduate (0)</td></tr>
+            <tr><td style="color:#7a90ab;">Train / Test Split</td>
+                <td>80% training (3,539) / 20% testing (885)</td></tr>
+            <tr><td style="color:#7a90ab;">Citation</td>
+                <td>Realinho et al. (2022) — Polytechnic Institute of Portalegre, Portugal</td></tr>
+        </table>
+    </div>
+
+    <div style="text-align:center; margin-top:8px;">
+        <a href="/" class="btn btn-primary"
+           style="display:inline-flex; width:auto; padding:13px 44px; text-decoration:none;">
+            🔮 Try the Predictor
+        </a>
+    </div>
+
+</main>
+
+<footer>
+    <p>Data Mining Project — Student Dropout Risk Analysis Using Machine Learning &nbsp;|&nbsp; 2026</p>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dropout Risk Analysis</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<!-- ===== Navbar ===== -->
+<header class="navbar">
+    <a href="/" class="logo">🎓 Dropout Risk Analyzer</a>
+    <nav>
+        <a href="/" class="active">🏠 Home</a>
+        <a href="/analytics">📊 Analytics</a>
+    </nav>
+</header>
+
+<main class="container">
+
+    <div class="page-header">
+        <h1>🔍 Student Dropout Risk Prediction</h1>
+        <p>Enter the student's academic data to predict dropout risk using Machine Learning</p>
+        <span class="dataset-badge">
+            📂 Powered by UCI Dataset #697 — 4,424 real students
+        </span>
+    </div>
+
+    <form action="/predict" method="POST" id="predictForm">
+
+        <!-- ===== Academic Performance ===== -->
+        <div class="card">
+            <div class="card-title">📚 Academic Performance</div>
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label>
+                        📊 Admission Grade
+                        <span class="scale-tag">0 – 100 %</span>
+                    </label>
+                    <input type="number" name="admission_grade"
+                           min="0" max="100" step="0.1"
+                           placeholder="e.g. 75.5" required>
+                    <span class="hint">Student's admission percentage score</span>
+                </div>
+
+                <div class="form-group">
+                    <label>
+                        🎂 Age at Enrollment
+                    </label>
+                    <input type="number" name="age"
+                           min="17" max="60" step="1"
+                           placeholder="e.g. 20" required>
+                    <span class="hint">Student's age when they enrolled</span>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- ===== 1st Semester ===== -->
+        <div class="card">
+            <div class="card-title">📖 1st Semester</div>
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label>
+                        ⭐ GPA — 1st Semester
+                        <span class="scale-tag">0.0 – 4.0</span>
+                    </label>
+                    <input type="number" name="sem1_grade"
+                           min="0" max="4" step="0.01"
+                           placeholder="e.g. 3.2" required>
+                    <span class="hint">Grade Point Average for the 1st semester</span>
+                </div>
+
+                <div class="form-group">
+                    <label>
+                        ✅ Courses Approved — 1st Semester
+                        <span class="scale-tag">0 – 10</span>
+                    </label>
+                    <input type="number" name="sem1_approved"
+                           min="0" max="10" step="1"
+                           placeholder="e.g. 5" required>
+                    <span class="hint">Number of courses passed in the 1st semester</span>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- ===== 2nd Semester ===== -->
+        <div class="card">
+            <div class="card-title">📗 2nd Semester</div>
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label>
+                        ⭐ GPA — 2nd Semester
+                        <span class="scale-tag">0.0 – 4.0</span>
+                    </label>
+                    <input type="number" name="sem2_grade"
+                           min="0" max="4" step="0.01"
+                           placeholder="e.g. 2.8" required>
+                    <span class="hint">Grade Point Average for the 2nd semester</span>
+                </div>
+
+                <div class="form-group">
+                    <label>
+                        ✅ Courses Approved — 2nd Semester
+                        <span class="scale-tag">0 – 10</span>
+                    </label>
+                    <input type="number" name="sem2_approved"
+                           min="0" max="10" step="1"
+                           placeholder="e.g. 4" required>
+                    <span class="hint">Number of courses passed in the 2nd semester</span>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- ===== Personal & Financial ===== -->
+        <div class="card">
+            <div class="card-title">👤 Personal & Financial Info</div>
+
+            <div class="form-group" style="margin-bottom:15px;">
+                <label>⚧ Gender</label>
+                <select name="gender" required>
+                    <option value="" disabled selected>— Select gender —</option>
+                    <option value="0">Female</option>
+                    <option value="1">Male</option>
+                </select>
+            </div>
+
+            <div class="form-grid three">
+                <label class="check-row">
+                    <input type="checkbox" name="scholarship" value="1">
+                    <label>🏅 Scholarship Holder</label>
+                </label>
+                <label class="check-row">
+                    <input type="checkbox" name="tuition_up_to_date" value="1">
+                    <label>💳 Tuition Fees Up-to-Date</label>
+                </label>
+                <label class="check-row">
+                    <input type="checkbox" name="debtor" value="1">
+                    <label>🏦 Has Outstanding Debt</label>
+                </label>
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary" id="submitBtn">
+            🔮 Predict Dropout Risk
+        </button>
+
+    </form>
+</main>
+
+<footer>
+    <p>Data Mining Project — Student Dropout Risk Analysis Using Machine Learning &nbsp;|&nbsp; 2026</p>
+</footer>
+
+<script>
+document.getElementById('predictForm').addEventListener('submit', function () {
+    const btn = document.getElementById('submitBtn');
+    btn.textContent = '⏳ Analyzing...';
+    btn.disabled = true;
+});
+</script>
+</body>
+</html>
